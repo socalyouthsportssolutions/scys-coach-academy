@@ -1,0 +1,53 @@
+<?php
+require '/wordpress/wp-load.php';
+require_once '/wordpress/wp-admin/includes/plugin.php';
+activate_plugin( 'scys-coach-hub/scys-coach-hub.php' );
+SCYS_Coach_Hub::activate();
+function check_learning( $yes, $label ) { if ( ! $yes ) { throw new Exception( 'FAIL: ' . $label ); } echo 'PASS: ' . $label . "\n"; }
+function learning_api( $path, $data = null ) { $r = new WP_REST_Request( null === $data ? 'GET' : 'POST', '/scys-hub/v2/' . $path ); if ( null !== $data ) { $r->set_header( 'Content-Type', 'application/json' ); $r->set_body( wp_json_encode( $data ) ); } return rest_do_request( $r ); }
+$one = wp_insert_user( array( 'user_login'=>'coach-one', 'user_pass'=>'Local-test-only-729!', 'user_email'=>'one@example.test', 'role'=>'scys_coach' ) );
+$two = wp_insert_user( array( 'user_login'=>'coach-two', 'user_pass'=>'Local-test-only-729!', 'role'=>'scys_coach' ) );
+$manager = wp_insert_user( array( 'user_login'=>'manager', 'user_pass'=>'Local-test-only-729!', 'role'=>'scys_mentor' ) );
+update_user_meta( $one, '_scys_mentor_id', $manager );
+wp_set_current_user( 0 );
+check_learning( learning_api( 'lesson-draft', array() )->get_status()===401, 'Logged-out draft save denied' );
+wp_set_current_user( $one );
+$lesson = SCYS_Coach_Hub::item( 'lessons', 'why-we-coach' ); $answers=array_column( $lesson['quiz'], 'correct' );
+$payload=array( 'lessonId'=>'why-we-coach', 'answers'=>array(null,null,null), 'note'=>'A saved coaching note.', 'revision'=>null );
+$d=learning_api( 'lesson-draft', $payload ); check_learning( $d->get_status()===200, 'Coach one saves an incomplete lesson' );
+$rev=$d->get_data()['learning']['why-we-coach']['revision'];
+check_learning( learning_api( 'lesson-submit', array('lessonId'=>'why-we-coach','revision'=>$rev) )->get_status()===400, 'Incomplete saved check cannot be submitted' );
+check_learning( learning_api( 'lesson-review', array() )->get_status()===403, 'Coach cannot sign off lessons' );
+wp_set_current_user( $two );
+check_learning( empty( learning_api('me')->get_data()['state']['learning'] ), 'Coach two cannot see coach one drafts' );
+$otherPayload=$payload;$otherPayload['note']='Independent second coach note.';
+check_learning( learning_api('lesson-draft',$otherPayload)->get_status()===200, 'Coach two has independent saved progress' );
+wp_set_current_user( $one );
+check_learning( learning_api('me')->get_data()['state']['learning']['why-we-coach']['note']==='A saved coaching note.', 'Coach one progress survives account switch' );
+check_learning( learning_api('lesson-draft',$payload)->get_status()===409, 'Stale lesson draft rejected' );
+$payload['answers']=$answers;$payload['revision']=$rev;
+$d=learning_api('lesson-draft',$payload)->get_data();$rev=$d['learning']['why-we-coach']['revision'];
+check_learning( learning_api('quiz',array('lessonId'=>'why-we-coach','answers'=>$answers))->get_data()['passed'], 'Saved lesson answers pass server grading' );
+$d=learning_api('lesson-submit',array('lessonId'=>'why-we-coach','revision'=>$rev));
+check_learning( $d->get_status()===200 && $d->get_data()['learning']['why-we-coach']['status']==='submitted', 'Coach submits passed lesson for sign-off' );
+$rev=$d->get_data()['learning']['why-we-coach']['revision'];
+$review=array('userId'=>$one,'lessonId'=>'why-we-coach','revision'=>$rev,'status'=>'approved','note'=>'Reviewed the learning and coaching notes.');
+wp_set_current_user($manager);
+check_learning( count(learning_api('mentoring')->get_data()['learners'])===1, 'Manager sees assigned coach only' );
+$unassigned=$review;$unassigned['userId']=$two;
+check_learning( learning_api('lesson-review',$unassigned)->get_status()===403, 'Manager cannot sign off unassigned coach' );
+$stale=$review;$stale['revision']='old';check_learning( learning_api('lesson-review',$stale)->get_status()===409, 'Outdated sign-off rejected' );
+check_learning( learning_api('lesson-review',$review)->get_data()['learning']['why-we-coach']['status']==='approved', 'Assigned manager signs off lesson' );
+wp_set_current_user($one);$entry=learning_api('me')->get_data()['state']['learning']['why-we-coach'];
+check_learning( $entry['review']['text']===$review['note'], 'Coach sees saved manager feedback' );
+$payload['revision']=$entry['revision'];$payload['note']='Changed notes after sign-off.';
+$d=learning_api('lesson-draft',$payload)->get_data();
+check_learning( $d['learning']['why-we-coach']['status']==='draft' && null===$d['learning']['why-we-coach']['review'], 'Editing approved work clears sign-off and requires resubmission' );
+$payload['revision']=$d['learning']['why-we-coach']['revision'];$payload['answers']=array(99,null,null);
+check_learning( learning_api('lesson-draft',$payload)->get_status()===400, 'Out-of-range draft answers rejected' );
+$export=SCYS_Hub_Privacy::export('one@example.test');
+check_learning( str_contains(wp_json_encode($export),'Changed notes after sign-off.'), 'Privacy export includes lesson notes and sign-offs' );
+// Browser journeys start clean, with the same three disposable accounts.
+delete_user_meta($one,SCYS_Coach_Hub::META);delete_user_meta($two,SCYS_Coach_Hub::META);
+wp_insert_post(array('post_type'=>'page','post_status'=>'publish','post_title'=>'Academy','post_name'=>'academy','post_content'=>'[scys_coach_hub]'));
+echo "ALL LEARNING CHECKS PASSED\n";

@@ -2,7 +2,7 @@
 Contributors: socalyouthsports
 Requires at least: 6.6
 Requires PHP: 8.1
-Stable tag: 0.3.1
+Stable tag: 0.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,7 +30,7 @@ Do not record child-identifying information in reflections. There is no dedicate
 Deactivation retains learning records, content posts, roles and capabilities. Back up the database and files before updates. Test the actual host's cache, email delivery, theme and security plugin configuration on staging.
 
 == Changelog ==
-= 0.3.1 =
+= 0.4.0 =
 SoCal Youth Sports brand layer (assets/brand.css, loads after hub.css; dequeue scys-hub-brand to roll back). Header logo from the theme custom logo or site icon (filter scys_hub_logo_url). Branded sign-in / not-enrolled gate. Completed-lesson badges. Friendly date and time display in mentoring. WordPress personal-data exporter and eraser (mentoring records retained by default; filter scys_hub_erase_mentoring). Suggested privacy-policy text. Opt-in uninstall cleanup (option scys_hub_delete_data_on_uninstall = 1); data is kept by default.
 
 = 0.2.0 =

@@ -1,4 +1,14 @@
-# SCYS Coach Education Hub — 0.3.1 mentoring review candidate
+# SCYS Coach Education Hub — 0.4.0 draft candidate
+
+The next version adds account-linked lesson drafts, saved partial answers and notes, resume after sign-in, lesson submission and assigned-manager sign-off. Five coach foundation lessons (three for volunteers) are required; optional mentoring and Daily 3 practice do not increase that required total. The existing mentor assignment and reviewer permission control manager sign-off. Practical reflection approval remains separate.
+
+Daily 3 is a fixed optional prototype: one BOST decision, one 2v2 scenario and one 1v1 reflection with immediate feedback. There is no ranking or question analytics. Most-missed questions, the 100-question test and an opt-in leaderboard are deferred.
+
+Read [the review and verification report](docs/NEXT-VERSION-REVIEW.md) for changes, evidence, decisions and repeat instructions. This draft has not been deployed or installed on production.
+
+---
+
+## Previous 0.3.1 mentoring candidate
 
 This continues the existing modular app and WordPress plugin. It has not been installed on the SCYS staging or live website.
 

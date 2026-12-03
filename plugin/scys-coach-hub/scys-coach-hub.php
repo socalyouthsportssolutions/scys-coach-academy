@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SCYS Coach Education Hub
  * Description: Private coach and volunteer learning, resources and supervised practical development.
- * Version: 0.3.1
+ * Version: 0.4.0
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Author: SoCal Youth Sports
@@ -13,9 +13,10 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/includes/content-store.php';
 require_once __DIR__ . '/includes/mentoring-store.php';
 require_once __DIR__ . '/includes/privacy.php';
+require_once __DIR__ . '/includes/learning-workflow.php';
 
 final class SCYS_Coach_Hub {
- const VERSION = '0.3.1';
+ const VERSION = '0.4.0';
  const META = '_scys_hub_state';
  const CAP = 'scys_access_hub';
  const REVIEW = 'scys_review_hub';
@@ -113,7 +114,7 @@ final class SCYS_Coach_Hub {
  public static function state( $id ) {
   $state = get_user_meta( $id, self::META, true );
   if ( ! is_array( $state ) ) { $state = array(); }
-  return wp_parse_args( $state, array( 'completed' => array(), 'attempts' => array(), 'reflections' => array(), 'age' => 'U8', '_version' => 0 ) );
+  return wp_parse_args( $state, array( 'completed' => array(), 'attempts' => array(), 'reflections' => array(), 'learning' => array(), 'age' => 'U8', '_version' => 0 ) );
  }
  public static function persist( $id, $state ) {
   $previous = get_user_meta( $id, self::META, true );
@@ -235,7 +236,7 @@ final class SCYS_Coach_Hub {
   }
   wp_enqueue_script( 'scys-mentoring', plugins_url( 'assets/mentoring.js', __FILE__ ), array(), self::VERSION, true );
   wp_enqueue_script( 'scys-hub', plugins_url( 'assets/hub.js', __FILE__ ), array( 'scys-mentoring' ), self::VERSION, true );
-  wp_add_inline_script( 'scys-hub', 'window.SCYS_HUB=' . wp_json_encode( array( 'mode' => 'wordpress', 'api' => rest_url( 'scys-hub/v2/' ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'logoutUrl' => wp_logout_url( get_permalink() ) ) ) . ';', 'before' );
+  wp_add_inline_script( 'scys-hub', 'window.SCYS_HUB=' . wp_json_encode( array( 'mode' => 'wordpress', 'api' => rest_url( 'scys-hub/v2/' ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'logoutUrl' => wp_specialchars_decode( wp_logout_url( get_permalink() ), ENT_QUOTES ) ) ) . ';', 'before' );
   return '<div id="scys-hub"' . ( $logo ? ' data-has-logo' : '' ) . '><p role="status">Opening your Coach Academy…</p></div>';
  }
  public static function admin_menu() { add_users_page( 'SCYS Coach Hub', 'SCYS Coach Hub', 'manage_options', 'scys-coach-hub', array( __CLASS__, 'admin_page' ) ); }

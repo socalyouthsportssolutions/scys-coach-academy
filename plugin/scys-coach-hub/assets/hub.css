@@ -13,3 +13,8 @@
 @media print{#scys-hub .hub-status,#scys-hub .hub-fineprint{display:none}#scys-hub .hub-field-card{break-after:page;border:0;padding:0;margin:0;min-height:85vh}#scys-hub .hub-field-card:last-child{break-after:auto}#scys-hub .hub-support-form,#scys-hub [data-support-content]>details{display:none!important}#scys-hub [data-support-content]:not(:has([data-blank-cards])){display:none!important}}
 
 @media print{#scys-hub .hub-top{display:none}#scys-hub .hub-view:has([data-blank-cards])>:not([data-support-content]){display:none!important}#scys-hub [data-blank-cards]>:not(.hub-field-card){display:none!important}#scys-hub [data-support-content]:has([data-blank-cards]){display:block;margin:0}#scys-hub .hub-field-card{min-height:0;break-inside:avoid;break-after:page;padding:0;margin:0}#scys-hub .hub-field-card:last-child{break-after:auto}}
+/* Keep narrow lesson and review forms within the phone viewport. */
+#scys-hub .hub-note textarea,#scys-hub .hub-note select{display:block;width:100%;min-width:0;max-width:100%}
+#scys-hub fieldset{min-width:0;max-width:100%}
+#scys-hub .hub-note,#scys-hub .hub-list-title{overflow-wrap:anywhere}
+@media(max-width:400px){#scys-hub .hub-reading .hub-card{padding:14px}#scys-hub .hub-note{padding:12px}#scys-hub textarea{font-size:16px}}

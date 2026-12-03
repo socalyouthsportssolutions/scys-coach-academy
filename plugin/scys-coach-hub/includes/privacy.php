@@ -45,6 +45,7 @@ final class SCYS_Hub_Privacy {
 					self::pair( 'Preferred age group', $state['age'] ),
 					self::pair( 'Completed lessons', implode( ', ', (array) $state['completed'] ) ),
 					self::pair( 'Quiz attempts', $state['attempts'] ),
+					self::pair( 'Lesson drafts and sign-offs', $state['learning'] ),
 				),
 			);
 			foreach ( (array) $state['reflections'] as $task_id => $entry ) {
