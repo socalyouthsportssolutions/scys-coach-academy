@@ -117,6 +117,8 @@ async function decision(page, value) {
 }
 
 async function focusedAfterAction(page, label) {
+  // During a save the receipt owns focus while the queue loads. Check restoration after the view is interactive.
+  await page.locator('#scys-hub .hub-view:not([inert])').waitFor();
   // Re-rendered views may return focus to the heading, receipt, or the action itself.
   const focused = await page.evaluate(() => {
     const el = document.activeElement;
@@ -149,8 +151,18 @@ async function verifyObservedSession(browser, origin) {
   };
   const saveDecision = async () => {
     const review = view.locator('[data-form="observed-review"]');
-    await activate(page, review.getByRole('button', {name:'Save manager decision'}), 'Save manager decision');
-    await review.waitFor({state:'detached'});
+    // Hold the queue refresh so the saving announcement and the final focus are checked separately.
+    let finishRefresh;
+    const refreshGate = new Promise(resolve => {finishRefresh = resolve;});
+    await page.route(url => url.searchParams.get('scope') === 'learning', async route => {
+      await refreshGate;
+      await route.continue();
+    }, {times:1});
+    try {
+      await activate(page, review.getByRole('button', {name:'Save manager decision'}), 'Save manager decision');
+      await review.waitFor({state:'detached'});
+      assert.ok(await page.locator('.hub-status').evaluate(el => el === document.activeElement && el.textContent === 'Saving…'));
+    } finally {finishRefresh();}
     await focusedAfterAction(page, 'Save manager decision');
     await fit(page, 'updated manager review queue');
   };
