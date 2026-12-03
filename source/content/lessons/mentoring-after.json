@@ -11,7 +11,7 @@
     },
     {
       "heading": "Let the coach speak first",
-      "html": "<p>Ask what worked, what the children did and what the coach would change. Add one specific strength and one useful factual observation. Keep feedback private and about behaviour, not personality. The coach chooses one achievable next action.</p>"
+      "html": "<p>Ask what worked, what the children did and what the coach would change. Add one specific strength and one useful factual observation. Keep feedback private and about behavior, not personality. The coach chooses one achievable next action.</p>"
     },
     {
       "heading": "Close the loop",
@@ -23,7 +23,7 @@
     },
     {
       "heading": "Optional mentor guidance",
-      "html": "<p>At the next visit, revisit the previous action before introducing a new topic. Compare the same adult behaviour and a relevant sign of player experience. One positive observation is a starting point for enquiry, not proof of lasting learning.</p>"
+      "html": "<p>At the next visit, revisit the previous action before introducing a new topic. Compare the same adult behavior and a relevant sign of player experience. One positive observation is a starting point for inquiry, not proof of lasting learning.</p>"
     }
   ],
   "quiz": [
@@ -36,7 +36,7 @@
         "Avoid mentioning a strength."
       ],
       "correct": 1,
-      "explanation": "Prioritising makes the next attempt manageable."
+      "explanation": "Prioritizing makes the next attempt manageable."
     },
     {
       "id": "mentoring-after-2",

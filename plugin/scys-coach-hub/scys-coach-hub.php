@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SCYS Coach Education Hub
  * Description: Private coach and volunteer learning, resources and supervised practical development.
- * Version: 0.3.1
+ * Version: 0.4.0
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Author: SoCal Youth Sports
@@ -12,10 +12,12 @@
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/includes/content-store.php';
 require_once __DIR__ . '/includes/mentoring-store.php';
+require_once __DIR__ . '/includes/retention.php';
 require_once __DIR__ . '/includes/privacy.php';
+require_once __DIR__ . '/includes/learning-workflow.php';
 
 final class SCYS_Coach_Hub {
- const VERSION = '0.3.1';
+ const VERSION = '0.4.0';
  const META = '_scys_hub_state';
  const CAP = 'scys_access_hub';
  const REVIEW = 'scys_review_hub';
@@ -28,6 +30,7 @@ final class SCYS_Coach_Hub {
   $admin = get_role( 'administrator' );
   if ( $admin ) { $admin->add_cap( self::CAP ); $admin->add_cap( self::REVIEW ); }
   self::content_types();
+  SCYS_Hub_Retention::schedule();
   SCYS_Hub_Mentoring::install();
   self::seed_editable_content();
  }
@@ -48,9 +51,9 @@ final class SCYS_Coach_Hub {
   add_action( 'save_post_scys_hub_lesson', array( __CLASS__, 'save_quiz_box' ) );
  }
  public static function raw_catalogue() { return SCYS_Hub_Content::manifest(); }
- public static function lesson_ids( $user_id = 0 ) {
+ public static function lesson_ids( $user_id = 0, $required_only = false ) {
   $data = SCYS_Hub_Content::assigned( self::raw_catalogue(), self::track( $user_id ) );
-  return array_column( $data['lessons'], 'id' );
+  return $required_only ? $data['requiredLessonIds'] : array_column( $data['lessons'], 'id' );
  }
  public static function track( $user_id = 0 ) {
   $user = $user_id ? get_userdata( $user_id ) : wp_get_current_user();
@@ -79,7 +82,11 @@ final class SCYS_Coach_Hub {
   foreach ( array( 'quiz' => 'quiz', 'reflection' => 'reflection', 'preferences' => 'preferences' ) as $route => $method ) {
    register_rest_route( $base, '/' . $route, array( 'methods' => 'POST', 'callback' => array( __CLASS__, $method ), 'permission_callback' => array( __CLASS__, 'access' ) ) );
   }
-  register_rest_route( $base, '/mentoring', array( 'methods' => 'GET', 'callback' => array( __CLASS__, 'mentoring' ), 'permission_callback' => array( __CLASS__, 'reviewer' ) ) );
+  register_rest_route( $base, '/mentoring', array(
+   'methods' => 'GET', 'callback' => array( __CLASS__, 'mentoring' ), 'permission_callback' => array( __CLASS__, 'reviewer' ),
+   'args' => array( 'page' => array( 'type' => 'integer', 'minimum' => 1, 'default' => 1 ),
+    'scope' => array( 'type' => 'string', 'enum' => array( 'mentoring', 'learning' ), 'default' => 'mentoring' ) ),
+  ) );
   register_rest_route( $base, '/review', array( 'methods' => 'POST', 'callback' => array( __CLASS__, 'review' ), 'permission_callback' => array( __CLASS__, 'reviewer' ) ) );
  }
  public static function private_response( $data ) {
@@ -95,6 +102,7 @@ final class SCYS_Coach_Hub {
   if ( ! in_array( $id, self::lesson_ids(), true ) ) { return new WP_Error( 'scys_lesson', 'This lesson is not assigned to your pathway.', array( 'status' => 403 ) ); }
   $lesson = self::item( 'lessons', $id );
   if ( ! $lesson ) { return new WP_Error( 'scys_missing', 'This lesson is no longer available.', array( 'status' => 404 ) ); }
+  $lesson['quizVersion'] = SCYS_Hub_Learning::quiz_version( $lesson );
   foreach ( $lesson['quiz'] as &$question ) { unset( $question['correct'], $question['explanation'] ); } unset( $question );
   return self::private_response( $lesson );
  }
@@ -113,7 +121,17 @@ final class SCYS_Coach_Hub {
  public static function state( $id ) {
   $state = get_user_meta( $id, self::META, true );
   if ( ! is_array( $state ) ) { $state = array(); }
-  return wp_parse_args( $state, array( 'completed' => array(), 'attempts' => array(), 'reflections' => array(), 'age' => 'U8', '_version' => 0 ) );
+  $state = wp_parse_args( $state, array( 'completed' => array(), 'attempts' => array(), 'reflections' => array(), 'learning' => array(), 'observedSession' => null, 'age' => 'U8', '_version' => 0 ) );
+  // The earlier pilot stored saved answers under lessonWork. Reading does not write user metadata.
+  foreach ( (array) ( $state['lessonWork'] ?? array() ) as $lesson_id => $work ) {
+   if ( array_key_exists( $lesson_id, $state['learning'] ) || ! is_array( $work ) || ! is_array( $work['answers'] ?? null ) || empty( $work['revision'] ) ) { continue; }
+   if ( ! in_array( $work['status'] ?? '', array( 'draft', 'submitted', 'approved' ), true ) ) { continue; }
+   if ( 'approved' === $work['status'] && ! isset( $work['review']['by'], $work['review']['at'] ) ) { continue; }
+   $entry = $work + array( 'note' => '', 'review' => null );
+   if ( is_array( $entry['review'] ) ) { $entry['review'] += array( 'status' => $work['status'], 'text' => '' ); }
+   $state['learning'][ $lesson_id ] = $entry;
+  }
+  return $state;
  }
  public static function persist( $id, $state ) {
   $previous = get_user_meta( $id, self::META, true );
@@ -172,22 +190,34 @@ final class SCYS_Coach_Hub {
   return self::persist( get_current_user_id(), $state );
  }
  public static function assigned( $id ) {
-  return current_user_can( 'manage_options' ) || (int) get_user_meta( $id, '_scys_mentor_id', true ) === get_current_user_id();
+  $viewer = get_current_user_id();
+  return $viewer && $id && $viewer !== (int) $id && current_user_can( self::REVIEW )
+   && user_can( $id, self::CAP ) && (int) get_user_meta( $id, '_scys_mentor_id', true ) === $viewer;
  }
- public static function mentoring() {
-  $args = array( 'role__in' => array( 'scys_coach', 'scys_volunteer' ), 'number' => 200, 'orderby' => 'display_name' );
-  if ( ! current_user_can( 'manage_options' ) ) { $args['meta_key'] = '_scys_mentor_id'; $args['meta_value'] = get_current_user_id(); }
-  $users = get_users( $args ); $out = array();
-  foreach ( $users as $user ) {
-   $state = self::state( $user->ID );
+ public static function mentoring( $request = null ) {
+  $limit = 200;
+  $page = $request ? max( 1, (int) $request->get_param( 'page' ) ) : 1;
+  $learning_queue = $request && 'learning' === $request->get_param( 'scope' );
+  $args = array( 'role__in' => array( 'scys_coach', 'scys_volunteer' ), 'number' => $limit + 1, 'offset' => ( $page - 1 ) * $limit, 'orderby' => array( 'display_name' => 'ASC', 'ID' => 'ASC' ) );
+  $args['meta_key'] = '_scys_mentor_id'; $args['meta_value'] = get_current_user_id();
+  $users = get_users( $args ); $out = array(); $required_by_track = array(); $manifest = self::raw_catalogue();
+  foreach ( array_slice( $users, 0, $limit ) as $user ) {
+   if ( ! self::assigned( $user->ID ) ) { continue; }
+   $track = self::track( $user->ID );
+   if ( ! isset( $required_by_track[ $track ] ) ) {
+    $assigned = SCYS_Hub_Content::assigned( $manifest, $track );
+    $required_by_track[ $track ] = $assigned['requiredLessonIds'];
+   }
+   $state = SCYS_Hub_Learning::for_reviewer( $user->ID, self::state( $user->ID ), $required_by_track[ $track ] );
+   if ( $learning_queue ) { $state['reflections'] = array(); }
    foreach ( $state['reflections'] as $task_id => &$entry ) { $task = self::item( 'tasks', $task_id ); $entry['taskTitle'] = $task ? $task['title'] : $task_id; } unset( $entry );
-   $out[] = array( 'id' => $user->ID, 'name' => $user->display_name, 'track' => self::track( $user->ID ), 'state' => $state );
+   $out[] = array( 'id' => $user->ID, 'name' => $user->display_name, 'track' => $track, 'state' => $state );
   }
-  return array( 'learners' => $out, 'limit' => 200, 'atLimit' => count( $users ) === 200 );
+  return array( 'learners' => $out, 'limit' => $limit, 'page' => $page, 'hasMore' => count( $users ) > $limit, 'atLimit' => count( $users ) >= $limit );
  }
  public static function review( $request ) {
   $id = absint( $request->get_param( 'userId' ) );
-  if ( ! $id || $id === get_current_user_id() || ! get_userdata( $id ) || ! self::assigned( $id ) ) { return new WP_Error( 'scys_assignment', 'You can only review other learners assigned to you.', array( 'status' => 403 ) ); }
+  if ( ! self::assigned( $id ) ) { return new WP_Error( 'scys_assignment', 'You can only review other learners assigned to you.', array( 'status' => 403 ) ); }
   $task = self::item( 'tasks', sanitize_key( $request->get_param( 'taskId' ) ) );
   if ( ! $task || ! self::allowed( $task, $id ) ) { return new WP_Error( 'scys_task', 'Task not found for this learner.', array( 'status' => 404 ) ); }
   $state = self::state( $id ); $entry = $state['reflections'][ $task['id'] ] ?? null;
@@ -197,7 +227,8 @@ final class SCYS_Coach_Hub {
   if ( ! in_array( $status, array( 'approved', 'revise' ), true ) || ! is_string( $note ) || strlen( trim( $note ) ) < 10 || strlen( $note ) > 12000 ) { return new WP_Error( 'scys_review', 'Choose a result and add feedback of 10 to 12,000 characters.', array( 'status' => 400 ) ); }
   $state['reflections'][ $task['id'] ]['status'] = $status;
   $state['reflections'][ $task['id'] ]['review'] = array( 'text' => sanitize_textarea_field( $note ), 'by' => wp_get_current_user()->display_name, 'at' => gmdate( 'c' ) );
-  return self::persist( $id, $state );
+  $saved = self::persist( $id, $state );
+  return is_wp_error( $saved ) ? $saved : SCYS_Hub_Learning::for_reviewer( $id, $saved );
  }
  public static function private_page() {
   global $post;
@@ -222,7 +253,7 @@ final class SCYS_Coach_Hub {
  public static function shortcode() {
   $logo = self::styles();
   if ( ! current_user_can( self::CAP ) ) {
-   $enrolled_msg = is_user_logged_in() ? 'Your account has not been enrolled yet. Please contact your programme coordinator.' : 'Sign in with your invited account to open your learning pathway.';
+   $enrolled_msg = is_user_logged_in() ? 'Your account has not been enrolled yet. Please contact your program coordinator.' : 'Sign in with your invited account to open your learning pathway.';
    $html = '<section class="scys-gate" aria-labelledby="scys-gate-title">';
    if ( $logo ) { $html .= '<img src="' . esc_url( $logo ) . '" alt="" width="76" height="76" loading="lazy">'; }
    $html .= '<h2 id="scys-gate-title">Coach Academy</h2><p>' . esc_html( $enrolled_msg ) . '</p><div class="scys-gate-actions">';
@@ -235,7 +266,7 @@ final class SCYS_Coach_Hub {
   }
   wp_enqueue_script( 'scys-mentoring', plugins_url( 'assets/mentoring.js', __FILE__ ), array(), self::VERSION, true );
   wp_enqueue_script( 'scys-hub', plugins_url( 'assets/hub.js', __FILE__ ), array( 'scys-mentoring' ), self::VERSION, true );
-  wp_add_inline_script( 'scys-hub', 'window.SCYS_HUB=' . wp_json_encode( array( 'mode' => 'wordpress', 'api' => rest_url( 'scys-hub/v2/' ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'logoutUrl' => wp_logout_url( get_permalink() ) ) ) . ';', 'before' );
+  wp_add_inline_script( 'scys-hub', 'window.SCYS_HUB=' . wp_json_encode( array( 'mode' => 'wordpress', 'api' => rest_url( 'scys-hub/v2/' ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'logoutUrl' => wp_specialchars_decode( wp_logout_url( get_permalink() ), ENT_QUOTES ) ) ) . ';', 'before' );
   return '<div id="scys-hub"' . ( $logo ? ' data-has-logo' : '' ) . '><p role="status">Opening your Coach Academy…</p></div>';
  }
  public static function admin_menu() { add_users_page( 'SCYS Coach Hub', 'SCYS Coach Hub', 'manage_options', 'scys-coach-hub', array( __CLASS__, 'admin_page' ) ); }
@@ -284,4 +315,5 @@ final class SCYS_Coach_Hub {
  }
 }
 register_activation_hook( __FILE__, array( 'SCYS_Coach_Hub', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'SCYS_Hub_Retention', 'stop' ) );
 SCYS_Coach_Hub::init();

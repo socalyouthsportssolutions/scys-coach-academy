@@ -1,4 +1,6 @@
-> Current review candidate: **0.3.1, 17 November 2026**. Read [MENTORING-HANDOFF.md](MENTORING-HANDOFF.md) and [tests/MENTORING-VERIFICATION.md](tests/MENTORING-VERIFICATION.md) first. The earlier 0.2.0 guidance below is retained for architecture/history; use the 0.3.1 ZIP in this review pack. Mentoring collection is disabled by default.
+> **0.4.0 staging handoff is on hold for CP1.** See the [current team report](docs/NEXT-VERSION-REVIEW.md) for the tested draft and open checks.
+
+> Previous review candidate: **0.3.1, 17 November 2026**. Read [MENTORING-HANDOFF.md](MENTORING-HANDOFF.md) and [tests/MENTORING-VERIFICATION.md](tests/MENTORING-VERIFICATION.md) first. The earlier 0.2.0 guidance below is retained for architecture/history; use the 0.3.1 ZIP in this review pack. Mentoring collection is disabled by default.
 
 # Mike — modular hub update, 6 November 2026
 

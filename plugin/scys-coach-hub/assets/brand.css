@@ -211,6 +211,7 @@
 #scys-hub input[type=url],
 #scys-hub select,
 #scys-hub textarea {
+  min-height: 44px; min-width: 0; max-width: 100%;
   border: 1.5px solid #7d8b8d; border-radius: 10px; background: #fff;
   transition: border-color .15s, box-shadow .15s;
 }
@@ -264,14 +265,16 @@
 .scys-gate a.scys-gate-secondary { color: #fff; border: 2px solid rgba(255,255,255,.55); }
 .scys-gate a:focus-visible { outline: 3px solid var(--scys-ink); outline-offset: 2px; box-shadow: 0 0 0 6px var(--scys-yellow); }
 
+#scys-hub .hub-menu-toggle { display: none; }
+
 /* ---- Responsive tweaks -------------------------------------------------- */
 @media (max-width: 700px) {
   #scys-hub { border-radius: 0; box-shadow: none; }
   #scys-hub .hub-top { padding: 16px 18px; }
-  #scys-hub .hub-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--scys-teal-700) var(--scys-gray-100); -webkit-overflow-scrolling: touch; }
-  #scys-hub .hub-nav::-webkit-scrollbar { height: 6px; }
-  #scys-hub .hub-nav::-webkit-scrollbar-thumb { background: var(--scys-teal-700); border-radius: 3px; }
-  #scys-hub .hub-nav button { white-space: nowrap; flex: none; }
+  #scys-hub .hub-menu-toggle { display: inline-flex; min-height: 44px; }
+  #scys-hub .hub-menu-toggle[aria-expanded="false"] + .hub-nav { display: none; }
+  #scys-hub .hub-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 4px; padding-top: 6px; }
+  #scys-hub .hub-nav button { min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
   #scys-hub .hub-nav button[aria-current=page]::before { left: 10px; right: 10px; top: auto; bottom: 3px; width: auto; height: 3px; border-radius: 3px; }
 }
 

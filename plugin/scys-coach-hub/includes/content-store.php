@@ -69,7 +69,22 @@ final class SCYS_Hub_Content {
   foreach ( array( array( 'categories', 'lessonIds', 'lessons' ), array( 'courses', 'categoryIds', 'categories' ), array( 'learningPathways', 'courseIds', 'courses' ) ) as $relation ) {
    foreach ( $data[ $relation[0] ] as &$parent ) { $parent[ $relation[1] ] = array_values( array_intersect( $parent[ $relation[1] ], array_column( $data[ $relation[2] ], 'id' ) ) ); } unset( $parent );
   }
+  $data['requiredLessonIds'] = self::foundation_lessons( $data );
   return $data;
+ }
+ private static function foundation_lessons( $data ) {
+  $courses = array_column( $data['courses'], null, 'id' );
+  $categories = array_column( $data['categories'], null, 'id' );
+  $ids = array();
+  foreach ( $data['learningPathways'] as $path ) {
+   if ( ! in_array( $path['id'], array( 'coach-development', 'volunteer-development' ), true ) ) { continue; }
+   foreach ( $path['courseIds'] as $course ) {
+    foreach ( $courses[ $course ]['categoryIds'] as $category ) {
+     foreach ( $categories[ $category ]['lessonIds'] as $lesson ) { $ids[ $lesson ] = true; }
+    }
+   }
+  }
+  return array_keys( $ids );
  }
  public static function register() {
   $labels = array( 'lessons' => 'Academy Lessons', 'resources' => 'Academy Activities', 'categories' => 'Academy Categories', 'courses' => 'Academy Courses', 'learningPathways' => 'Academy Pathways' );
@@ -80,19 +95,97 @@ final class SCYS_Hub_Content {
    register_post_type( $type, array( 'label' => $labels[ $group ], 'public' => false, 'show_ui' => true, 'show_in_rest' => false, 'supports' => $supports, 'capabilities' => $caps, 'map_meta_cap' => false ) );
   }
  }
+ // SHA-256 of the exact WordPress 0.3.x seed values changed by A404.
+ // Hashes cover individual fields so an edited quiz does not block a stock lesson update.
+ private const LEGACY_COPY = array(
+  'home-away' => array( '_scys_summary' => 'bf9da5889770b33abd19a132fffa34294982f51f9f2f111d92d7459a4adb9fc5' ),
+  'cops-robbers' => array( '_scys_summary' => 'd1a442b3f4a57e4d9eb481d1f16e32df991233a2f0ff8de5b0e929e0274159ea' ),
+  'goalie-wars' => array( 'post_content' => 'a61633ce7bc14503a8026e27d1256c9af0b046800ad42d776205c056f2a0a9b8' ),
+  'waves' => array( '_scys_summary' => '7ca10f615da7fafbbba96cb9fffa3e5a04d8ff239d0ceaca8ee41d80ddbc5ca8' ),
+  'three-team-rondo' => array( '_scys_summary' => '0a02672ff65387915cba8c30e03deaf42773dfb68477ca89d904b94b2ea7c4f1' ),
+  'why-we-coach' => array(
+   'post_content' => '1bae3188af5b286137c203ccaeca76c8190068d18ee23c7862700c6d482c2351',
+   '_scys_quiz' => '8412a843910edb1c4066583e3ad8887bf7c8400fdd9ab2e8cbce50e9928254c0',
+  ),
+  'enter-their-world' => array( 'post_content' => 'd9d0884a0bebae6b7b638fcbbe5978333c722d4508383fe0f6f7bdc6b3c547cc' ),
+  'adapt-the-challenge' => array( 'post_content' => '79a38905625a306cb20dfa352e6af305f7a9ea72dbebc531b731e35c6e14d494' ),
+  'build-a-session' => array( 'post_content' => '5ee83ead45d4c552500943ab572a6a0f715b37f0c123346d2c2a05ab6b310ba9' ),
+  'reflect-and-develop' => array( 'post_content' => '5afccd8d37064c526fb184839d53ca47669c65ae9f99d15df46d6d819fbcbc2a' ),
+  'volunteer-assist' => array( 'post_content' => '3fe2e87738c16fa282ec87b906b31fe16f0f08c03af45f859436b57261104a26' ),
+  'mentoring-research' => array( 'post_content' => 'fa2ac01328ab28e943faa92ebe04f1fe54c65ffda02015c51ed691d0ac7c45e5' ),
+  'mentoring-methods' => array( 'post_content' => '89a8e383ea382721b6f015c8a0371fbbf55f80ca455cdbc8248c52a813693999' ),
+  'mentoring-before' => array(
+   'post_content' => '75745e08bfc06f030432a3175669fed7ad8cfbca2ab1169f872a7d763f21ea82',
+   '_scys_quiz' => '6ddf5c01e10a306e01e759972a1004ee706889d692b4a6e823fc780c53e917ad',
+  ),
+  'mentoring-practice' => array( '_scys_quiz' => '70fa016adddb5c5c976dd5a475f9bc99b713245be2305b599b661bb4d263a3de' ),
+  'mentoring-games' => array(
+   'post_content' => 'e23e4b9cd7037bd43cd22ce30b46577435d7c345226222ad49fcd700d2ece990',
+   'post_excerpt' => '7040e09c99c3bb0fd5acc78ae265388e78fec7b14a5dc7de9146e68ebc253a15',
+   '_scys_summary' => 'c6ce8ee6d03dadf20db27dc16173ad12e224eb4157e53204debc4ace18031f6c',
+   '_scys_quiz' => 'bcd6d593c043bb272ff6e13156130030a2e83effdf9ec97fafc7d0da00ea670a',
+  ),
+  'mentoring-after' => array(
+   'post_content' => '169af96be3c8ecd5d676864cc63d36f5027aebc17861690e3d3c848d8824c120',
+   '_scys_quiz' => '5210cc2b3297a23a66238567c98c55350c29e80c58ad36d31cc4b2f3b5f86bc9',
+  ),
+  'mentoring-records' => array( 'post_content' => 'b2ffdaaa32c464c3d15a5bd64ec8883675005f0c856e01054be88a1db5dcdde1' ),
+ );
+ private static function seed_html( $group, $full ) {
+  $html = '';
+  if ( 'lessons' === $group ) {
+   foreach ( $full['sections'] as $s ) { $html .= '<h3>' . esc_html( $s['heading'] ) . '</h3>' . wp_kses_post( $s['html'] ); }
+   return $html;
+  }
+  $html = '<h3>Set up</h3><p>' . esc_html( $full['setup'] ) . '</p>';
+  foreach ( array( 'instructions' => 'How to play', 'support' => 'Offer more support', 'challenge' => 'Add more challenge', 'observe' => 'What to notice' ) as $key => $heading ) {
+   $html .= '<h3>' . esc_html( $heading ) . '</h3><ul>';
+   foreach ( $full[ $key ] as $line ) { $html .= '<li>' . esc_html( $line ) . '</li>'; }
+   $html .= '</ul>';
+  }
+  return $html;
+ }
+ private static function refresh_stock_copy( $group, $item, $post ) {
+  global $wpdb;
+  $full = require dirname( __DIR__ ) . '/content/' . $group . '/' . $item['id'] . '.php';
+  foreach ( self::LEGACY_COPY[ $item['id'] ] as $field => $digest ) {
+   $is_meta = str_starts_with( $field, '_scys_' );
+   $old = $is_meta ? maybe_serialize( get_post_meta( $post->ID, $field, true ) ) : $post->$field;
+   if ( hash( 'sha256', $old ) !== $digest ) { continue; }
+   $new = match ( $field ) {
+    'post_content' => self::seed_html( $group, $full ),
+    'post_excerpt' => $item['summary'],
+    '_scys_quiz' => maybe_serialize( $full['quiz'] ),
+    '_scys_summary' => maybe_serialize( $item ),
+   };
+   // Compare bytes at write time, independent of the site's collation. A concurrent edit wins.
+   if ( $is_meta ) {
+    $sql = $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = %s WHERE post_id = %d AND meta_key = %s AND HEX(meta_value) = HEX(%s) AND EXISTS (SELECT 1 FROM {$wpdb->posts} WHERE ID = %d AND post_status = 'publish')", $new, $post->ID, $field, $old, $post->ID );
+   } else {
+    $sql = $wpdb->prepare( "UPDATE {$wpdb->posts} SET %i = %s WHERE ID = %d AND post_status = 'publish' AND HEX(%i) = HEX(%s)", $field, $new, $post->ID, $field, $old );
+   }
+   if ( false === $wpdb->query( $sql ) ) { return false; }
+   clean_post_cache( $post->ID );
+  }
+  return true;
+ }
  public static function migrate() {
-  if ( get_option( 'scys_hub_content_version' ) === '0.3.0' ) { return; }
-  // Runs on update as well as activation; existing text/quizzes/progress are never replaced.
+  $version = get_option( 'scys_hub_content_version' );
+  if ( '0.4.0' === $version ) { return; }
   $data = self::index();
   foreach ( self::TYPES as $group => $type ) {
    foreach ( $data[ $group ] as $item ) {
     $post = self::find( $group, $item['id'], array( 'publish', 'draft', 'pending', 'private', 'future', 'trash' ) );
     $new = ! $post;
+    if ( $post && 'publish' === $post->post_status && isset( self::LEGACY_COPY[ $item['id'] ] ) ) {
+     if ( ! self::refresh_stock_copy( $group, $item, $post ) ) { return; }
+    }
+    // The 0.3 schema is already seeded. A copy revision must not restore removed posts.
+    if ( '0.3.0' === $version ) { continue; }
     $html = '';
     if ( $new && in_array( $group, array( 'lessons', 'resources' ), true ) ) {
      $full = require dirname( __DIR__ ) . '/content/' . $group . '/' . $item['id'] . '.php';
-     if ( 'lessons' === $group ) { foreach ( $full['sections'] as $s ) { $html .= '<h3>' . esc_html( $s['heading'] ) . '</h3>' . wp_kses_post( $s['html'] ); } }
-     else { $html = '<h3>Set up</h3><p>' . esc_html( $full['setup'] ) . '</p>'; foreach ( array( 'instructions' => 'How to play', 'support' => 'Offer more support', 'challenge' => 'Add more challenge', 'observe' => 'What to notice' ) as $key => $heading ) { $html .= '<h3>' . esc_html( $heading ) . '</h3><ul>'; foreach ( $full[ $key ] as $line ) { $html .= '<li>' . esc_html( $line ) . '</li>'; } $html .= '</ul>'; } }
+     $html = self::seed_html( $group, $full );
     }
     $id = $post ? $post->ID : wp_insert_post( wp_slash( array( 'post_type' => $type, 'post_status' => 'publish', 'post_title' => $item['title'], 'post_excerpt' => $item['summary'] ?? '', 'post_content' => $html ) ), true );
     if ( is_wp_error( $id ) || ! $id ) { return; }
@@ -106,7 +199,7 @@ final class SCYS_Hub_Content {
     }
    }
   }
-  update_option( 'scys_hub_content_version', '0.3.0', false );
+  update_option( 'scys_hub_content_version', '0.4.0', false );
  }
  public static function boxes( $type, $post ) {
   $group = array_search( $type, self::TYPES, true );

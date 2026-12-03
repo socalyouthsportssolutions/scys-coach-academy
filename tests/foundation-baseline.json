@@ -1,5 +1,6 @@
 {
   "commit": "4171c23d28173c9a7bf65cc4198ed429392e5816",
+  "copyRevision": "A404 US English revision of the foundation defaults",
   "catalogue": {
     "version": "0.2.0",
     "sources": [
@@ -70,7 +71,7 @@
       },
       {
         "id": "child-centric",
-        "alt": "Original child-centred coaching visual: enter their world, embrace the chaos, intent over outcome.",
+        "alt": "Original child-centered coaching visual: enter their world, embrace the chaos, intent over outcome.",
         "sourceRef": {
           "sourceId": "guide-2",
           "page": 23
@@ -245,7 +246,7 @@
         ],
         "minutes": "3–4 minute rounds (source)",
         "players": "2 teams; sizes not specified",
-        "equipment": "Proposed: several balls, cones, two colours of pinnies.",
+        "equipment": "Proposed: several balls, cones, two colors of pinnies.",
         "setup": "Divide area into two team halves. Balls start on halfway."
       },
       {
@@ -262,7 +263,7 @@
         ],
         "minutes": "3–4 minute rounds (source)",
         "players": "4 teams: 3 robber teams and 1 cop team (source)",
-        "equipment": "Proposed: balls, cones, four colours of pinnies.",
+        "equipment": "Proposed: balls, cones, four colors of pinnies.",
         "setup": "Mark a central bank and team hideouts. Agree safe tagging."
       },
       {
@@ -388,7 +389,7 @@
         ],
         "minutes": "5–6 minute team turns (source)",
         "players": "3 teams; 2–3 attackers versus 1 defender at a time (source)",
-        "equipment": "Proposed: balls, goals, cones, three colours of pinnies.",
+        "equipment": "Proposed: balls, goals, cones, three colors of pinnies.",
         "setup": "Two fields back-to-back: source suggests 10–15 yard midfield sections, 5–8 yard final sections, 15–20 yard width."
       },
       {
@@ -439,7 +440,7 @@
         ],
         "minutes": "Not specified; proposed short rounds agreed with coach",
         "players": "3 teams; sizes unspecified",
-        "equipment": "Proposed: ball, boundary cones, three colours of pinnies.",
+        "equipment": "Proposed: ball, boundary cones, three colors of pinnies.",
         "setup": "Attacking teams in separate halves; defenders start centrally."
       },
       {
@@ -719,7 +720,7 @@
           "Confirm role, boundaries, safety briefing and route for help.",
           "Help a child understand the start without changing agreed rules.",
           "Notice a purposeful attempt and offer specific encouragement.",
-          "Share one observation with the lead coach afterwards.",
+          "Share one observation with the lead coach afterward.",
           "Ask your mentor for feedback and agree the next supervised step."
         ],
         "reflectionPrompt": "What helped a child participate? Where did I need help, and what feedback will I apply next time? Use an anonymous description: do not include a child’s name or identifying personal details.",
@@ -846,26 +847,26 @@
     ]
   },
   "textHashes": {
-    "source/content/lessons/why-we-coach.json": "c006717d74f0208f53ae576626c61e311abc814513a4a86825a4cbdeb962d45c",
-    "source/content/lessons/enter-their-world.json": "7d700a7ecd0543ff28e23a3a7bdcff4bf19fcd5146ddda84ec69503777e12f3f",
-    "source/content/lessons/adapt-the-challenge.json": "2224a6f5cd1141bb63142b4ae3757d62883e6e25f4edbe064dfd0c5c23950901",
-    "source/content/lessons/build-a-session.json": "4a9268ce721e2fdc9fcefd4b54481f594be088c78adb9824199309285cc85112",
-    "source/content/lessons/reflect-and-develop.json": "ae1352bb2242d684f1d0f8ab18eaab3647618268d568f3dd5386853c2fb1b707",
-    "source/content/lessons/volunteer-assist.json": "d2efc64be1e687b255225ec7ccca053d79463d5890f4f336da4fe6a05cb71931",
+    "source/content/lessons/why-we-coach.json": "278f1e00c07feacf9d3318bcb35660af91538ea7c5443af5c7f823e9990426e3",
+    "source/content/lessons/enter-their-world.json": "e188b69cb5ef7ea44a1991dff2eb0657509f982244d891f3051badd519658ab7",
+    "source/content/lessons/adapt-the-challenge.json": "5300d48938ca2c0f847fa5c608aea2942e282049eab96c66224078765d66c182",
+    "source/content/lessons/build-a-session.json": "57f1782c5b09817b6533821f1ff775d48183cdc7a80e575b72f3b8bbfb1bbe62",
+    "source/content/lessons/reflect-and-develop.json": "73953d674709004eaccd05efecf3674809a2ef990dae898f128442b9789da059",
+    "source/content/lessons/volunteer-assist.json": "29f884b97440f6ef045c9b612a7b57a17324e34fc76fbd95a7342f18c64ac715",
     "source/content/resources/soccer-tag.json": "303f47721f231e9dd9618f43ffbac96ad047159edbd8366061dd4f66cfde28ee",
     "source/content/resources/sharks-surfers.json": "831899f60007cfbf1b0afc77f44cc5ee609429e68b1598a94de8bee21764a092",
-    "source/content/resources/home-away.json": "87175d8a8450e63d418cfb1e2f21ffa6f89daf36737f315063ccd1bd01f89898",
-    "source/content/resources/cops-robbers.json": "8be1c362fdb7ae4bcf3542aac6e3ce7930e00ae347416bdace898493895bce1c",
+    "source/content/resources/home-away.json": "5888ce2a86c10286a564a84f4dacdd84753672c7b6b6f74b09c8a31b8d031b66",
+    "source/content/resources/cops-robbers.json": "ace5404a5433a595af3d9f2fb74a055f5d5f4b39c298c73d65a18c92d3d00659",
     "source/content/resources/hide-seek.json": "e88daf9d67afcac4a44c7b82c4142424383186be5f723884db057e59f956cd39",
     "source/content/resources/piggy-middle.json": "e84be4a60a0929e74c0655cb571f83516a8365ca42c85876ce7d3c6443250aeb",
-    "source/content/resources/goalie-wars.json": "eb92442c097f66e25ed531097475a98a21ddaf9cc6e096dc676f0179a83f7750",
+    "source/content/resources/goalie-wars.json": "7b42354080a0c051cb0a95f1a068d9439619103c88bdc1d09af50908aedefef5",
     "source/content/resources/risky-business.json": "fd6070a5a983f324fd2175668f6a11efc69d56efce74d30683fc2fb1d515ce99",
     "source/content/resources/decisions.json": "9d367d561f45bfffbba57d8ffc8bd26aca5ed2cffa41680302ce2b7ea8c5aaab",
     "source/content/resources/build-up.json": "e3d7d6e2a7f637d27ee630c9f58c7e121bdc56b918620b723ae170b1287ca5b5",
-    "source/content/resources/waves.json": "bd14ca8128f27fbb34197a62e1994201f142b763ae6ced2192832495099e55d0",
+    "source/content/resources/waves.json": "90f2bb8dc7f188423b248ef07399344c49cdcb9de698633fee6351b914a2b856",
     "source/content/resources/rondo-4v2.json": "bddcad45f106ecb4c2a0b6f29b01e8e0fadac1cbb2eaa3f54030adb81357fd5b",
     "source/content/resources/rondo-switch.json": "c16539cfb545d6656ed124bfe68ac278a5c0f641b06991226db552a54b55a7ba",
-    "source/content/resources/three-team-rondo.json": "f892c318b6b86ad12576cfee061bfa027e0176543980d97e4a3ea64b26eff4de",
+    "source/content/resources/three-team-rondo.json": "65e74b54104f1260c27c81284a9382cfc89d9e62c63707d93628e10ea771eb4a",
     "source/content/resources/nano-1v1.json": "84e801da659bbc3bbce23bdfbefff4256affc7f3fa4d34f36891f1668ba562ea",
     "source/content/resources/score-move.json": "411bb7de8f4d0e946c0be843132585626fabe7aad0719a9fa93f6a8211b3abd8"
   },

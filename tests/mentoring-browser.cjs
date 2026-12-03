@@ -6,15 +6,59 @@ const root=path.resolve(__dirname,'../preview'),out=path.resolve(__dirname,'../r
 fs.mkdirSync(out,{recursive:true});
 const server=http.createServer((req,res)=>{const name=decodeURIComponent(req.url.split('?')[0]);const file=path.resolve(root,'.'+(name==='/'?'/index.html':name));if(!file.startsWith(root+path.sep)){res.writeHead(403);return res.end();}try{const body=fs.readFileSync(file);res.setHeader('Content-Type',file.endsWith('.js')?'application/javascript':file.endsWith('.json')?'application/json':file.endsWith('.css')?'text/css':file.endsWith('.html')?'text/html':'image/jpeg');res.end(body);}catch{res.writeHead(404);res.end();}});
 const results=[];function ok(condition,label){assert(condition,label);results.push(label);console.log('PASS: '+label);}
+// Preserve an open manager form while another tab switches the active preview persona.
+async function checkPreviewAssignments(page) {
+ const storeKey='scys-coach-hub-preview-v1';
+ await page.evaluate(key=>{
+  const store=JSON.parse(localStorage.getItem(key));
+  const submission={status:'submitted',revision:'submitted-1',submittedAt:new Date().toISOString()};
+  store.coach.observedSession={...submission,fields:{sessionDate:'2026-09-01',reflection:'Synthetic observed-session evidence'}};
+  store.coach.learning={'why-we-coach':{...submission,title:'Why we coach',note:'Synthetic onboarding evidence'}};
+  store.coach.reflections={'observe-individual':{...submission,text:'Synthetic practical evidence'}};
+  store.person='mentor';
+  localStorage.setItem(key,JSON.stringify(store));
+ },storeKey);
+ await page.reload();
+ const other=await page.context().newPage();
+ try {
+  await other.goto(page.url());
+  const paths=[
+   {page:'Manager sign-off',selector:'[data-form=observed-review]',evidence:'Synthetic observed-session evidence'},
+   {page:'Manager sign-off',selector:'[data-form=lesson-review]',evidence:'Synthetic onboarding evidence'},
+   {page:'Reflection review',selector:'[data-form=review]',evidence:'Synthetic practical evidence'}
+  ];
+  for(const target of paths) {
+   await other.getByLabel('Preview persona').selectOption('mentor');
+   await page.getByRole('button',{name:target.page,exact:true}).click();
+   const form=page.locator(target.selector).first();
+   await form.waitFor();
+   await page.getByText(target.evidence,{exact:true}).waitFor();
+   await form.locator('[name=decision]').selectOption('revise');
+   await form.locator('[name=feedback]').fill('Review this example again.');
+   await other.getByLabel('Preview persona').selectOption('admin');
+   await other.getByRole('button',{name:target.page,exact:true}).click();
+   await other.locator('.hub-view h1').filter({hasText:target.page==='Reflection review'?'Mentor review':'Manager sign-off'}).waitFor();
+   assert.equal(await other.locator(target.selector).count(),0);
+   assert.equal(await other.getByText(target.evidence,{exact:true}).count(),0);
+   await form.locator('button[type=submit]').click();
+   await page.getByRole('alert').filter({hasText:'Only the assigned manager'}).waitFor();
+   await page.getByRole('button',{name:'Dashboard',exact:true}).click();
+  }
+  const state=await other.evaluate(key=>JSON.parse(localStorage.getItem(key)).coach,storeKey);
+  assert.deepEqual([state.observedSession.status,state.learning['why-we-coach'].status,state.reflections['observe-individual'].status],['submitted','submitted','submitted']);
+  ok(true,'Preview manager sees assigned work, coordinator sees no private review evidence, and stale forms cannot change lessons, observations or practical reflections');
+ } finally {await other.close();}
+}
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({headless:true,...(process.env.SCYS_BROWSER_EXECUTABLE?{executablePath:process.env.SCYS_BROWSER_EXECUTABLE}:{})});let debugPage;
  try{
- const page=await browser.newPage({viewport:{width:1280,height:900}}),errors=[];debugPage=page;page.on('pageerror',e=>{errors.push(e.message);console.log('BROWSER ERROR: '+e.message);});
+ const context=await browser.newContext({viewport:{width:1280,height:900}});
+ const page=await context.newPage(),errors=[];debugPage=page;page.on('pageerror',e=>{errors.push(e.message);console.log('BROWSER ERROR: '+e.message);});
  const fetched=[];page.on('request',r=>fetched.push(r.url()));
  await page.goto('http://127.0.0.1:'+server.address().port);await page.getByRole('button',{name:'My learning',exact:true}).waitFor();
  ok(!fetched.some(u=>u.includes('/content/lessons/')),'Startup does not fetch unopened lesson bodies');
- await page.getByRole('button',{name:'My learning',exact:true}).click();await page.locator('[data-action="course"][data-id="coach-mentoring"]').click();await page.locator('[data-action="category"][data-id="coach-mentoring"]').click();
+ await page.getByRole('button',{name:'Extended Learning',exact:true}).click();await page.locator('[data-action="course"][data-id="coach-mentoring"]').click();await page.locator('[data-action="category"][data-id="coach-mentoring"]').click();
  ok(await page.locator('.hub-list [data-action="lesson"]').count()===7,'Shared category displays seven ordered lessons');
  await page.locator('[data-action="lesson"][data-id="mentoring-research"]').click();await page.getByRole('heading',{name:'What the research tells us',exact:true}).waitFor();
  for(const [q,a] of [[0,1],[1,2],[2,0]])await page.locator(`input[name="q${q}"][value="${a}"]`).check();
@@ -43,6 +87,6 @@ const results=[];function ok(condition,label){assert(condition,label);results.pu
  await page.setViewportSize({width:320,height:780});ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Field cards fit a 320px viewport without horizontal overflow');await page.screenshot({path:path.join(out,'mentoring-mobile.png'),fullPage:true});
  await page.getByRole('button',{name:'Back to requests',exact:true}).click();await page.getByRole('button',{name:'Open request',exact:true}).click();ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Request and linked-visit forms fit a 320px viewport');
  const unlabeled=await page.locator('[data-support-content] input:not([type=hidden]),[data-support-content] select,[data-support-content] textarea').evaluateAll(els=>els.filter(e=>e.labels.length===0&&!e.getAttribute('aria-label')).length);ok(unlabeled===0,'All mentoring form controls have labels');await page.keyboard.press('Tab');ok(await page.evaluate(()=>document.activeElement!==document.body),'Keyboard focus reaches interactive controls');
- await page.setViewportSize({width:1280,height:900});await page.screenshot({path:path.join(out,'mentoring-desktop.png'),fullPage:false});ok(errors.length===0,'No browser JavaScript errors');
+ await page.setViewportSize({width:1280,height:900});await page.screenshot({path:path.join(out,'mentoring-desktop.png'),fullPage:false});await checkPreviewAssignments(page);ok(errors.length===0,'No browser JavaScript errors');
  }finally{if(debugPage){fs.writeFileSync(path.join(out,'browser-last-step.html'),await debugPage.content());await debugPage.screenshot({path:path.join(out,'browser-last-step.png'),fullPage:true});}await browser.close();server.close();fs.writeFileSync(path.join(out,'mentoring-browser-results.json'),JSON.stringify({checks:results.length,passed:results},null,2));}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

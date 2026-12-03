@@ -1,4 +1,12 @@
-# SCYS Coach Education Hub — 0.3.1 mentoring review candidate
+# SCYS Coach Education Hub — 0.4.0 draft
+
+The A389 License to Coach release has two required parts: onboarding and an observed coaching session. Extended Learning is optional. Daily 3 is reserved for 0.5.0.
+
+Coaches use their invited WordPress accounts to save work and submit it to their assigned manager. For an observed coaching session, the coach records the session date and an anonymous reflection. The manager can approve the observation or return it with a short note. The coach can sign in later, read the note and resubmit. The session stays unsigned until approval. Quiz credit is recorded separately.
+
+See the [0.4.0 review and verification report](docs/NEXT-VERSION-REVIEW.md) for the tested paths, release limits and handoff for Mike. Testing uses disposable accounts and a local WordPress site.
+
+## Previous 0.3.1 mentoring candidate
 
 This continues the existing modular app and WordPress plugin. It has not been installed on the SCYS staging or live website.
 

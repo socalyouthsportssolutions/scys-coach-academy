@@ -15,7 +15,7 @@
     },
     {
       "heading": "Agree one focus",
-      "html": "<p>Ask: what would make coaching easier? Choose one observable adult behaviour and one thing the children might do differently. Agree Watch me, Show me or Work with me; when may the mentor intervene and when should feedback wait? Record the accepted arrangement before marking confirmed.</p>"
+      "html": "<p>Ask: what would make coaching easier? Choose one observable adult behavior and one thing the children might do differently. Agree Watch me, Show me or Work with me; when may the mentor intervene and when should feedback wait? Record the accepted arrangement before marking confirmed.</p>"
     },
     {
       "heading": "Responsibilities remain explicit",
@@ -54,13 +54,13 @@
       "prompt": "The coach lists five concerns. How should you prepare?",
       "options": [
         "Promise to resolve all five in one visit.",
-        "Choose one main behaviour together and a sign to observe.",
+        "Choose one main behavior together and a sign to observe.",
         "Use the mentor’s usual topic regardless."
       ],
       "correct": 1,
       "explanation": "A shared, specific focus makes observation and follow-up manageable."
     }
   ],
-  "takeaway": "Agree one behaviour, one child-experience sign and a confirmed arrangement.",
+  "takeaway": "Agree one behavior, one child-experience sign and a confirmed arrangement.",
   "sourceRefs": []
 }
