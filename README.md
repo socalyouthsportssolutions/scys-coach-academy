@@ -1,4 +1,25 @@
-# SCYS Coach Education Hub — 0.3.1 mentoring review candidate
+# SCYS Coach Education Hub — 0.4.0 draft
+
+My learning lists the required lessons from the learner’s published foundation pathway. A coach can save a partial learning check, resume after signing in again and submit a passing check. The assigned SCYS Mentor reviews the submitted answers in Lesson sign-off. Earlier quiz completions stay on record. Practical observation and reflection reviews have their own workflow.
+
+Optional practice includes Daily 3 and the mentoring course. The three practice scenarios give feedback on the page and contribute no required credit.
+
+## Run the isolated checks
+
+From the repository root, use Node.js 24+, Python 3 and Chromium. Set `SCYS_BROWSER_EXECUTABLE` to your installed Chromium executable, or install the Playwright Chromium build with `npm exec --prefix tests/runtime -- playwright install chromium`.
+
+```sh
+npm install --prefix tests/runtime
+export SCYS_TEST_RUNTIME="$PWD/tests/runtime"
+python build.py
+python tests/mentoring-build.py
+node tests/run-isolated.mjs
+node tests/learning-accounts.mjs
+```
+
+The account test creates a disposable WordPress site on loopback with two coaches and one assigned reviewer. It also runs the 320px keyboard journey. The browser preview uses simulated personas.
+
+## Earlier mentoring release
 
 This continues the existing modular app and WordPress plugin. It has not been installed on the SCYS staging or live website.
 

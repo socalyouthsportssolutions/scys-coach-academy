@@ -14,7 +14,7 @@ const results=[];function ok(condition,label){assert(condition,label);results.pu
  const fetched=[];page.on('request',r=>fetched.push(r.url()));
  await page.goto('http://127.0.0.1:'+server.address().port);await page.getByRole('button',{name:'My learning',exact:true}).waitFor();
  ok(!fetched.some(u=>u.includes('/content/lessons/')),'Startup does not fetch unopened lesson bodies');
- await page.getByRole('button',{name:'My learning',exact:true}).click();await page.locator('[data-action="course"][data-id="coach-mentoring"]').click();await page.locator('[data-action="category"][data-id="coach-mentoring"]').click();
+ await page.getByRole('button',{name:'Optional practice',exact:true}).click();await page.locator('[data-action="course"][data-id="coach-mentoring"]').click();await page.locator('[data-action="category"][data-id="coach-mentoring"]').click();
  ok(await page.locator('.hub-list [data-action="lesson"]').count()===7,'Shared category displays seven ordered lessons');
  await page.locator('[data-action="lesson"][data-id="mentoring-research"]').click();await page.getByRole('heading',{name:'What the research tells us',exact:true}).waitFor();
  for(const [q,a] of [[0,1],[1,2],[2,0]])await page.locator(`input[name="q${q}"][value="${a}"]`).check();

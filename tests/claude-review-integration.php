@@ -54,8 +54,16 @@ add_filter( 'scys_hub_logo_url', static function() { return 'https://example.tes
 verify_hub( SCYS_Coach_Hub::logo_url() === 'https://example.test/synthetic-logo.png', 'Brand logo filter is supported without an external font dependency' );
 remove_all_filters( 'scys_hub_logo_url' );
 wp_set_current_user( $volunteer );
+$previous_post = $GLOBALS['post'] ?? null;
+$GLOBALS['post'] = get_post( wp_insert_post( array( 'post_type' => 'page', 'post_title' => 'Local Academy', 'post_status' => 'publish' ) ) );
 $signed_in = SCYS_Coach_Hub::shortcode();
+$GLOBALS['post'] = $previous_post;
 verify_hub( str_contains( $signed_in, 'id="scys-hub"' ) && wp_script_is( 'scys-hub', 'enqueued' ), 'Enrolled learner receives the shared interface with the brand layer' );
+
+$bootstrap = wp_scripts()->get_data( 'scys-hub', 'before' );
+$config = json_decode( substr( end( $bootstrap ), strlen( 'window.SCYS_HUB=' ), -1 ), true );
+parse_str( wp_parse_url( $config['logoutUrl'], PHP_URL_QUERY ), $logout_args );
+verify_hub( isset( $logout_args['_wpnonce'], $logout_args['redirect_to'] ) && wp_verify_nonce( $logout_args['_wpnonce'], 'log-out' ), 'JavaScript receives a valid logout nonce and redirect query string' );
 
 // Deleting the plugin retains data unless a deliberate opt-in is recorded.
 wp_set_current_user( 1 );

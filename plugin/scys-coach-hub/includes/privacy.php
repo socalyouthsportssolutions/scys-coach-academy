@@ -47,6 +47,20 @@ final class SCYS_Hub_Privacy {
 					self::pair( 'Quiz attempts', $state['attempts'] ),
 				),
 			);
+			foreach ( $state['lessonWork'] as $lesson_id => $entry ) {
+				$items[] = array(
+					'group_id' => 'scys-hub-learning', 'group_label' => 'Coach Academy learning', 'item_id' => 'scys-lesson-' . $user->ID . '-' . sanitize_key( $lesson_id ),
+					'data' => array(
+						self::pair( 'Required lesson', $entry['title'] ?? $lesson_id ),
+						self::pair( 'Status', $entry['status'] ),
+						self::pair( 'Saved answer choices (zero-based)', $entry['answers'] ),
+						self::pair( 'Submitted responses', $entry['responses'] ?? array() ),
+						self::pair( 'Submitted', $entry['submittedAt'] ?? '' ),
+						self::pair( 'Signed off by', $entry['review']['by'] ?? '' ),
+						self::pair( 'Signed off on', $entry['review']['at'] ?? '' ),
+					),
+				);
+			}
 			foreach ( (array) $state['reflections'] as $task_id => $entry ) {
 				$items[] = array(
 					'group_id' => 'scys-hub-reflections', 'group_label' => 'Coach Academy reflections', 'item_id' => 'scys-reflection-' . $user->ID . '-' . sanitize_key( $task_id ),
@@ -110,7 +124,7 @@ final class SCYS_Hub_Privacy {
 
 	public static function policy_text() {
 		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) { return; }
-		wp_add_privacy_policy_content( 'SCYS Coach Academy', wp_kses_post( '<p>Coach Academy stores, against your WordPress account: lessons completed, quiz attempts, the age group you choose, written reflections and mentor feedback. If mentoring is enabled, it also stores mentoring requests and visit notes you or your assigned mentor create. Mentors can see the learning records of coaches assigned to them; administrators can see all records. This plugin does not send these records to third parties. Please do not record information that identifies children.</p>' ) );
+		wp_add_privacy_policy_content( 'SCYS Coach Academy', wp_kses_post( '<p>Coach Academy stores, against your WordPress account: lessons completed, quiz attempts, your saved lesson answers, lesson submissions and manager sign-offs, the age group you choose, written reflections and mentor feedback. If mentoring is enabled, it also stores mentoring requests and visit notes you or your assigned mentor create. Mentors can see submitted lessons, progress and reflections for coaches assigned to them. Saved lesson drafts are private to the learner in the Hub. Administrators can review all assigned learning. This plugin does not send these records to third parties. Please do not record information that identifies children.</p>' ) );
 	}
 }
 SCYS_Hub_Privacy::init();

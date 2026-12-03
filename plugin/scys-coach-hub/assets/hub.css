@@ -13,3 +13,29 @@
 @media print{#scys-hub .hub-status,#scys-hub .hub-fineprint{display:none}#scys-hub .hub-field-card{break-after:page;border:0;padding:0;margin:0;min-height:85vh}#scys-hub .hub-field-card:last-child{break-after:auto}#scys-hub .hub-support-form,#scys-hub [data-support-content]>details{display:none!important}#scys-hub [data-support-content]:not(:has([data-blank-cards])){display:none!important}}
 
 @media print{#scys-hub .hub-top{display:none}#scys-hub .hub-view:has([data-blank-cards])>:not([data-support-content]){display:none!important}#scys-hub [data-blank-cards]>:not(.hub-field-card){display:none!important}#scys-hub [data-support-content]:has([data-blank-cards]){display:block;margin:0}#scys-hub .hub-field-card{min-height:0;break-inside:avoid;break-after:page;padding:0;margin:0}#scys-hub .hub-field-card:last-child{break-after:auto}}
+
+/* Long lesson titles, reviewer names and answers must reflow inside narrow theme columns. */
+#scys-hub .hub-view,
+#scys-hub .hub-user,
+#scys-hub .hub-header-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#scys-hub .hub-button { max-width: 100%; white-space: normal; }
+#scys-hub .hub-view h1:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  #scys-hub .hub-actions { align-items: stretch; }
+  #scys-hub .hub-list-title { min-height: 44px; }
+}
+
+#scys-hub .hub-daily {
+  display: grid;
+  gap: 20px;
+  max-width: 52rem;
+}
+#scys-hub .hub-daily .hub-card > p { margin: 8px 0 16px; }
+#scys-hub .hub-daily .hub-question { padding-bottom: 0; }
+#scys-hub .hub-daily-reflection { margin-top: 18px; }

@@ -69,7 +69,22 @@ final class SCYS_Hub_Content {
   foreach ( array( array( 'categories', 'lessonIds', 'lessons' ), array( 'courses', 'categoryIds', 'categories' ), array( 'learningPathways', 'courseIds', 'courses' ) ) as $relation ) {
    foreach ( $data[ $relation[0] ] as &$parent ) { $parent[ $relation[1] ] = array_values( array_intersect( $parent[ $relation[1] ], array_column( $data[ $relation[2] ], 'id' ) ) ); } unset( $parent );
   }
+  $data['requiredLessonIds'] = self::foundation_lessons( $data );
   return $data;
+ }
+ private static function foundation_lessons( $data ) {
+  $courses = array_column( $data['courses'], null, 'id' );
+  $categories = array_column( $data['categories'], null, 'id' );
+  $ids = array();
+  foreach ( $data['learningPathways'] as $path ) {
+   if ( ! in_array( $path['id'], array( 'coach-development', 'volunteer-development' ), true ) ) { continue; }
+   foreach ( $path['courseIds'] as $course ) {
+    foreach ( $courses[ $course ]['categoryIds'] as $category ) {
+     foreach ( $categories[ $category ]['lessonIds'] as $lesson ) { $ids[ $lesson ] = true; }
+    }
+   }
+  }
+  return array_keys( $ids );
  }
  public static function register() {
   $labels = array( 'lessons' => 'Academy Lessons', 'resources' => 'Academy Activities', 'categories' => 'Academy Categories', 'courses' => 'Academy Courses', 'learningPathways' => 'Academy Pathways' );
