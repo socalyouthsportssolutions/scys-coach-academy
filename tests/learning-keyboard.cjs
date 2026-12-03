@@ -129,6 +129,8 @@ async function verifyKeyboard(browser, origin, credentials) {
     await expectFocus(hub.locator('[data-lesson-receipt]'), 'submitted receipt');
     await checkLayout(page, 'submitted lesson');
     console.log('PASS keyboard sign-in, find, partial save, re-login, resume and submit');
+    await navigate(page, 'Dashboard', 'Your dashboard');
+    const requiredProgress = await hub.locator('.hub-progress-label').innerText();
     await navigate(page, 'Optional practice', 'Optional practice');
     await activate(page, hub.getByRole('button', {name:'Start Daily 3'}), 'Start Daily 3');
     await expectFocus(hub.getByRole('heading', {name:'Daily 3', level:1}), 'Daily 3');
@@ -147,7 +149,9 @@ async function verifyKeyboard(browser, origin, credentials) {
     await tabTo(page, activities.nth(2).getByRole('textbox'), '1v1 reflection');
     await page.keyboard.type('Watch the first touch on the next restart.');
     await checkLayout(page, 'Daily 3 with feedback');
-    console.log('PASS keyboard choice-specific feedback in all three practice scenarios');
+    await navigate(page, 'Dashboard', 'Your dashboard');
+    assert.equal(await hub.locator('.hub-progress-label').innerText(), requiredProgress, 'Daily 3 awards no required credit');
+    console.log('PASS keyboard choice-specific feedback in all three practice scenarios, with no required credit');
     await activate(page, hub.getByRole('link', {name:'Sign out'}), 'sign out');
     await page.getByRole('link', {name:'Sign in', exact:true}).waitFor();
     await login(page, origin, 'manager', credentials.manager);
