@@ -29,14 +29,14 @@
   "quiz": [
     {
       "id": "mentoring-practice-1",
-      "prompt": "Players are waiting in a long queue. What might help?",
+      "prompt": "Players are waiting in a long line. What might help?",
       "options": [
         "A longer explanation to the whole group.",
         "Consider smaller parallel games and observe involvement.",
         "Punish the waiting players with exercise."
       ],
       "correct": 1,
-      "explanation": "Change the organisation and check the effect rather than blame the children."
+      "explanation": "Change the organization and check the effect rather than blame the children."
     },
     {
       "id": "mentoring-practice-2",

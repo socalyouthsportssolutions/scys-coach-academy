@@ -211,6 +211,7 @@
 #scys-hub input[type=url],
 #scys-hub select,
 #scys-hub textarea {
+  min-height: 44px; min-width: 0; max-width: 100%;
   border: 1.5px solid #7d8b8d; border-radius: 10px; background: #fff;
   transition: border-color .15s, box-shadow .15s;
 }

@@ -4,7 +4,7 @@
  *
  * Export: learning progress, quiz attempts, reflections + mentor feedback, and mentoring records
  * where the person is the coach.
- * Erase: learning progress and mentor assignment. Mentoring visit records are RETAINED and reported
+ * Erase: learning and approvals after their service retention period, and mentor assignment. Mentoring visits are retained and reported
  * as retained, because they are adult-development operational records awaiting the agreed
  * retention procedure (see Users > Mentoring pilot settings). Change scys_hub_erase_mentoring to
  * true only once that procedure says personal erasure requests should remove them.
@@ -46,8 +46,13 @@ final class SCYS_Hub_Privacy {
 					self::pair( 'Completed lessons', implode( ', ', (array) $state['completed'] ) ),
 					self::pair( 'Quiz attempts', $state['attempts'] ),
 					self::pair( 'Lesson drafts and sign-offs', $state['learning'] ),
+					self::pair( 'Observed coaching session and manager feedback', $state['observedSession'] ?? '' ),
 				),
 			);
+			$deadline = get_user_meta( $user->ID, SCYS_Hub_Retention::UNTIL, true );
+			if ( ctype_digit( (string) $deadline ) && (int) $deadline > 0 ) {
+				$items[0]['data'][] = self::pair( 'Learning retention deadline (UTC)', gmdate( 'c', (int) $deadline ) );
+			}
 			foreach ( (array) $state['reflections'] as $task_id => $entry ) {
 				$items[] = array(
 					'group_id' => 'scys-hub-reflections', 'group_label' => 'Coach Academy reflections', 'item_id' => 'scys-reflection-' . $user->ID . '-' . sanitize_key( $task_id ),
@@ -89,7 +94,7 @@ final class SCYS_Hub_Privacy {
 		$user = get_user_by( 'email', $email );
 		$out = array( 'items_removed' => false, 'items_retained' => false, 'messages' => array(), 'done' => true );
 		if ( ! $user ) { return $out; }
-		if ( delete_user_meta( $user->ID, SCYS_Coach_Hub::META ) ) { $out['items_removed'] = true; }
+		$out = SCYS_Hub_Retention::erase_learning( $user->ID );
 		if ( delete_user_meta( $user->ID, '_scys_mentor_id' ) ) { $out['items_removed'] = true; }
 		global $wpdb;
 		$table = SCYS_Hub_Mentoring::table();
@@ -99,11 +104,11 @@ final class SCYS_Hub_Privacy {
 				$removed = $wpdb->delete( $table, array( 'coach_id' => $user->ID ), array( '%d' ) );
 				if ( false === $removed ) {
 					$out['items_retained'] = true;
-					$out['messages'][] = 'Mentoring deletion could not be confirmed. Records were retained; ask an authorised administrator to investigate.';
+					$out['messages'][] = 'Mentoring deletion could not be confirmed. Records were retained; ask an authorized administrator to investigate.';
 				} elseif ( $removed > 0 ) { $out['items_removed'] = true; }
 			} else {
 				$out['items_retained'] = true;
-				$out['messages'][] = sprintf( '%d Coach Academy mentoring record(s) were retained. Follow the approved organisational retention and deletion procedure before removing them.', $count );
+				$out['messages'][] = sprintf( '%d Coach Academy mentoring record(s) were retained. Follow the approved organizational retention and deletion procedure before removing them.', $count );
 			}
 		}
 		return $out;
@@ -111,7 +116,7 @@ final class SCYS_Hub_Privacy {
 
 	public static function policy_text() {
 		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) { return; }
-		wp_add_privacy_policy_content( 'SCYS Coach Academy', wp_kses_post( '<p>Coach Academy stores, against your WordPress account: lessons completed, quiz attempts, the age group you choose, written reflections and mentor feedback. If mentoring is enabled, it also stores mentoring requests and visit notes you or your assigned mentor create. Mentors can see the learning records of coaches assigned to them; administrators can see all records. This plugin does not send these records to third parties. Please do not record information that identifies children.</p>' ) );
+		wp_add_privacy_policy_content( 'SCYS Coach Academy', wp_kses_post( '<p>Coach Academy stores, against your WordPress account: completed lessons, quiz attempts, saved answers, coaching notes, observed-session reflections, manager decisions and feedback, and the age group you choose. If mentoring is enabled, it also stores mentoring requests and visit notes you or your assigned mentor create. Only you can see your learning drafts in the Hub. Your current assigned reviewer can see submitted lessons and observed sessions. Administrators coordinate practical mentoring separately. Learning and approval records stay on the account during active service and for one calendar year after a recorded departure. Operational mentoring visits follow the separate mentoring retention procedure. This plugin does not send these records to third parties. Please do not record information that identifies children.</p>' ) );
 	}
 }
 SCYS_Hub_Privacy::init();

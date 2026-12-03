@@ -1,66 +1,62 @@
-# Coach Education Hub — next-version review
+# Coach Academy 0.4.0 | Team review
 
-Date: December 2, 2026. Version 0.4.0. Draft PR #1: https://github.com/socalyouthsportssolutions/scys-coach-academy/pull/1
+**The observed-session workflow passed local WordPress testing.** An assigned manager can approve a coach’s first submission or return it with a written note. The coach can sign out, come back, read the note and resubmit. The session stays unsigned until the manager explicitly approves it. Previously earned quiz credit survives both paths.
 
-## What already worked
+**Release status.** A389 remains the brief. This is a tested draft for team review. Mike’s ZIP is on hold until Matt’s CP1 content review. No archive was built for this handoff and nothing was deployed. [Draft PR #1](https://github.com/socalyouthsportssolutions/scys-coach-academy/pull/1)
 
-The existing WordPress plugin had invited-account sign-in/reset, private account-based access, role-filtered pathways, editable lessons, server-graded quizzes and persistent quiz completion. It also had a searchable activity library, assigned-mentor practical-reflection review, revision checks, privacy tools and the draft PR’s collapsible phone navigation. These were retained.
+## What we kept and what changed
 
-## What was missing
+| Starting point | What carried into 0.4.0 |
+| --- | --- |
+| Existing Hub | Invited WordPress accounts, role-based foundation lessons, server-graded quizzes, saved quiz credit, and manager assignments. |
+| [Draft PR #1 before this update](https://github.com/socalyouthsportssolutions/scys-coach-academy/commit/5d657688fc2790fb351e0be8d03d2f7b29349420) | Kept its saved lesson answers and coach notes, manager feedback, revision checks and mobile menu. Applied its return-for-changes decision to the observed session. |
+| [Previously tested feature branch](https://github.com/socalyouthsportssolutions/scys-coach-academy/commit/56fbe43fb612a2a1bac46ef5f9be31fb0671c9dd) | Reused its approach to capturing the submitted question and answer, restricting manager access and testing real keyboard journeys. An upgrade recognizes progress stored by either branch, including existing approvals. |
+| Gaps in both drafts | Added a dedicated observed-session record, private coach drafts, a manager review queue that puts observations first, and a coach-visible return note that survives revision. The dashboard separates required onboarding and the observed session from optional Extended Learning. Daily 3 is deferred to 0.5.0. |
 
-Unfinished lesson answers and notes could not be saved to the account or resumed after sign-in. Quiz completion was not a lesson submission awaiting manager sign-off. The dashboard included optional mentoring in its learning total. There was no Daily 3 prototype. Actual browser testing also exposed a double-escaped logout URL, which prevented sign-out from completing.
+A coach saves the date and a reflection without player names. On submission, the coach confirms the session took place. To approve it, the assigned manager confirms they observed the session. To return it, they explain what to change in up to 1,000 characters. The coach can edit returned evidence. Pending and approved observations are read-only. A quiz pass, a manager’s session approval and the final License to Coach are separate milestones.
 
-## What changed
+Draft evidence is visible only to its coach. The signed-in Hub and its review APIs restrict submitted evidence and feedback to that coach and their currently assigned manager. Changing the assignment withdraws the prior manager’s review access. A coordinator or WordPress administrator receives no extra access through those screens or routes. Authorized WordPress privacy exports and the host’s database and backups remain subject to their own access controls.
 
-- Save incomplete lesson answers and optional coaching notes against the signed-in WordPress account. Reopen the lesson after signing in to resume. Explicit save confirmation and an unsaved-change prompt support leaving safely.
-- Pass the learning check, then submit the saved lesson for manager sign-off. The server checks the saved answers; a client cannot manufacture a submission with an incomplete or wrong saved check.
-- Managers see assigned learners’ submitted lesson notes, can read the lesson, request changes or sign off with feedback. Stale drafts and stale reviews are rejected. Editing approved work starts a fresh draft and removes its sign-off.
-- Required foundation checks use the existing coach-foundations course (five lessons) or volunteer-foundations course (three lessons). Optional mentoring is labelled separately and excluded from the dashboard total. Quiz passing, manager sign-off and practical approval remain different records.
-- Daily 3 has a fixed BOST decision about reducing waiting, a 2v2 game scenario about supporting a teammate, and a 1v1 reflection recognising a child’s courage. Each gives feedback immediately on checking. It is optional and does not change required learning, store practice scores or produce rankings.
-- Fixed sign-out URL handling; added narrow-screen form sizing and explicit review labels. New private lesson notes/sign-offs are included in native WordPress privacy exports and erased with existing learning state.
-- Raised plugin and asset version to 0.4.0 so updated browsers receive the new interface.
+## What passed
 
-## Verification result
+The tests used local, disposable WordPress 6.9.11 installations with invented records. Coach A was assigned to the manager. Coach B had independent work and was outside that assignment. An additional unassigned administrator tested the access boundary.
 
-Passed on disposable WordPress 6.9.11 / PHP 8.3.36 with Chromium via Playwright 1.62.1: 111 existing regression assertions, 18 new lesson-workflow assertions, and 20 browser checks. PHP parsing passed for all 42 plugin files; JavaScript syntax and the modular build passed. The generated 320px screenshot was visually inspected. Browser JavaScript errors: none.
+| Check | Result |
+| --- | --- |
+| Approve on first submission | The manager read Coach A’s evidence, confirmed the observation and approved it. After a fresh sign-in, Coach A saw the approval. Coach B’s submission stayed pending. |
+| Return, sign out and resubmit | Returning without a note was blocked. After a fresh sign-in, Coach A saw the exact note, original date and reflection. The manager received the revised evidence. Approval required a separate decision and the manager’s confirmation. The final record reopened read-only. |
+| Quiz credit and onboarding | Passing a quiz, saving a lesson, returning it, resubmitting it and signing off preserved the coach’s original credit. A partial lesson reopened with its saved answers and notes. A failed save kept the typed text for retry. |
+| Permissions | Coaches could neither review themselves nor read one another’s work. The manager could not review Coach B. An unassigned administrator could neither read private submissions in the roster nor approve them. Server checks covered older reflection routes, stale writes and changed assignments. |
+| Phone and keyboard | Chromium at 320 × 680 completed the observed-session round trip by keyboard, including sign-in, validation errors, resubmission and sign-off. Focus stayed in the workflow and the tested controls fit without horizontal scrolling. Onboarding and manager review also fit at 320 × 780. The desktop check used 1280 × 900. |
+| A149 form and content fixes | The observed-session date field met a 44px target with a contrasting border in both stylesheets. A blank or whitespace-only takeaway omitted the entire “Take it to the field” section. |
+| A149 retention | Active learning and approval records stayed protected. Removing the last Academy role started a one-calendar-year retention period. Re-enrolling canceled the deadline. The native eraser and scheduled expiry respected the same rule. An unknown departure date kept the records for verification. |
+| Existing installations | On PHP 8.1 and 8.3, all 24 affected stock WordPress fields matched a fresh US English install after upgrade. Author edits, withdrawn posts, permanent IDs and quiz credit survived. Repeating the upgrade made no further changes. |
 
-## Permissions check
+**Test totals.** All 160 WordPress integration assertions passed on each of PHP 8.1.34 and 8.3.36. The signed-in Chromium suite passed 27 browser checkpoints and its 18 onboarding setup and regression checks. The two preview suites passed 37 checks covering content loading, forms, mentoring and coordinator access to review screens. All 43 plugin PHP files parsed on both versions. JavaScript syntax, the modular build and the content-preservation check passed. Browser runs used Chromium 151 and Playwright 1.65.2.
 
-18 new isolated WordPress integration assertions cover unauthenticated denial, separate progress for two coaches, independent saves, coach review denial, assigned-manager access, unassigned-coach denial, server grading before submission, invalid answers, stale saves/reviews, manager feedback, renewed review after editing, and privacy export. The original 111-assertion regression suite is also retained.
+## Before Mike receives a ZIP
 
-## Progress after re-login check
+1. **Claude reviews the draft.** Compare the two session decisions and account-privacy results against A389. Record any reproducible issue, the affected role and the expected outcome. Check the onboarding content and observed-session evidence against the proposed checklist.
+2. **Matt reviews the content at CP1 on December 10.** Record Keep / Fix / Add / Remove for the three onboarding lessons, the five optional Level 1 classes, the observation checklist and the license wording. Confirm the proposed assessment-lives rule. The draft uses the existing coach or volunteer foundation pathway. Its observation form captures a date and reflection while the checklist awaits approval.
+3. **After CP1, Codex applies the decisions and reruns verification.** Package the approved revision for Mike only after recording those results. The original Claude brief artifact could not be opened independently during this review. The scope above follows A389, A401 and Matt’s explicit review decision.
+4. **Mike and the staging testers verify the actual installation.** Check real manager assignments, native sign-in and reset email, private-page and API caching, the host theme, WP-Cron, backup/restore and upgrade behavior on the host database. Repeat the return and approval paths on a physical phone and with a screen reader. Those checks, ZIP installation and final content acceptance remain open.
 
-The browser journey uses native WordPress login/logout with coach-one, coach-two and manager accounts created only in disposable memory. It saves partial answers and notes, checks the second coach’s separate work, signs the first coach back in to resume, and completes submission and manager review. It also checks that the final manager decision remains visible after the coach signs in again.
+The current retention rule covers learning and approvals. Operations still needs to handle historical departures without a verified date, operational mentoring visits, backups and direct WordPress account deletion. Most-missed questions, the 100-question test and the opt-in leaderboard remain outside 0.4.0.
 
-## Mobile layout check
+## Repeating the local tests
 
-The browser journey uses an actual 320 × 780 viewport for the dashboard, lesson draft, manager review and all three Daily 3 questions, and checks horizontal overflow. A 1280px desktop check covers layout and visible navigation. This is browser emulation, not a physical-device or actual-host compatibility test.
+Use Node 24+, Python 3, a local Chromium executable and the dependencies in `tests/runtime/package.json`. Set `SCYS_TEST_RUNTIME` to the directory holding the installed test dependencies and `SCYS_BROWSER_EXECUTABLE` to Chromium. Run from the repository root. The WordPress runner creates and discards synthetic accounts on a local instance.
 
-## Keyboard navigation check
-
-The browser journey uses Tab and Enter to open the phone menu, select learning, save a partial lesson, check answers, submit, save a manager decision and reveal Daily 3 feedback. Forms use native radio buttons, labels and visible focus styles. This is targeted keyboard verification, not a full screen-reader or accessibility certification.
-
-## Decisions before a pilot
-
-1. Confirm that the existing five coach foundation lessons are the required set. Custom/new courses currently need an explicit product decision before they join the required dashboard count.
-2. Confirm who performs manager sign-off. This build reuses the SCYS Mentor role and the existing per-coach mentor assignment; it does not create or change real staff accounts.
-3. Approve the Daily 3 wording, especially the intended BOST decision model. No BOST definition was present in the repository, so the prototype uses an environment/involvement decision and does not invent an acronym expansion.
-4. Decide how much evidence managers require for lesson sign-off and their review turnaround. Optional notes are allowed; practical observation remains separate. Sign-off is an internal learning record, not a credential.
-
-Most-missed questions, the 100-question test and an opt-in leaderboard remain next-phase work, as requested. Daily 3 does not rotate by date yet. Existing content edits do not automatically revoke legacy quiz completions; formal recurring-training version policy remains future work. The existing manager roster limit is 200 learners and displays that limit.
-
-## Repeat the checks
-
-Run from the repository root with Node 24+ and Python 3. Install the dependencies in tests/runtime/package.json into an isolated runtime directory. Set SCYS_TEST_RUNTIME to that directory (for a pnpm layout, use the folder whose node_modules exposes @php-wasm and @wp-playground). Set SCYS_PLAYWRIGHT to a package.json alongside an installed Playwright package if it lives separately. Set SCYS_BROWSER_EXECUTABLE to a local Chromium/Chrome executable when the default Windows Chrome path does not apply.
-
-- python build.py
-- node --check plugin/scys-coach-hub/assets/hub.js
-- node tests/php-lint.mjs
-- node tests/run-isolated.mjs
-- node tests/learning-browser.mjs
-
-The last command boots a disposable WordPress/PHP site, executes tests/learning-integration.php, serves it on loopback only, and runs the real browser journeys. Generated screenshots/results go under releases/ (ignored by Git). The site and its synthetic accounts are discarded on exit. Do not run the PHP setup script on a real site: it creates accounts and changes content.
-
-## Release boundary
-
-No deployment, merge, production login, production data change or real account change was performed. The existing draft branch is the delivery target. Host-specific theme, cache, email/password-reset delivery and physical-device acceptance remain staging checks. The preview still simulates account permissions; only the WordPress plugin supplies authenticated enforcement.
+```sh
+python build.py --no-zip
+python tests/mentoring-build.py --content-only
+node --check plugin/scys-coach-hub/assets/hub.js
+node --check plugin/scys-coach-hub/assets/mentoring.js
+for version in 8.1 8.3; do
+  SCYS_PHP=$version node --experimental-wasm-jspi tests/php-lint.mjs
+  SCYS_PHP=$version node --experimental-wasm-jspi tests/run-isolated.mjs
+done
+node --experimental-wasm-jspi tests/learning-browser.mjs
+node tests/loading-browser.cjs
+node tests/mentoring-browser.cjs
+```

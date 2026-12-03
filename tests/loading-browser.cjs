@@ -14,11 +14,11 @@ check(requests.some(u=>u.pathname==='/brand.css'),'The preview loads the separat
 check(requests.every(u=>u.origin===origin),'Preview makes no third-party font, image or service requests');
 const catalogue=JSON.parse(fs.readFileSync(path.join(root,'catalogue.json'),'utf8'));
 check(catalogue.sources.every(s=>!('file' in s))&&!/"(?:sections|quiz|correct|explanation|visits)"|data:image\//.test(JSON.stringify(catalogue)),'Startup manifest has metadata only, without bodies, quizzes, keys or private notes');
-await page.getByRole('button',{name:'My learning',exact:true}).click();await page.locator('[data-action="course"][data-id="coach-mentoring"]').click();await page.locator('[data-action="category"][data-id="coach-mentoring"]').click();
+await page.getByRole('button',{name:'Extended Learning',exact:true}).click();await page.locator('[data-action="course"][data-id="coach-mentoring"]').click();await page.locator('[data-action="category"][data-id="coach-mentoring"]').click();
 check(bodies().length===0&&media().length===0,'Opening course and category headings does not prefetch their lesson bodies');
 await page.locator('[data-action="lesson"][data-id="mentoring-research"]').click();await page.getByRole('heading',{name:'What the research tells us',exact:true}).waitFor();await page.waitForTimeout(200);
 check(JSON.stringify(bodies())===JSON.stringify(['/content/lessons/mentoring-research.json']),'Opening one mentoring lesson loads exactly that independent lesson block');
-await page.getByRole('button',{name:'My learning',exact:true}).click();await page.locator('[data-action="course"][data-id="coach-mentoring"]').click();await page.locator('[data-action="category"][data-id="coach-mentoring"]').click();await page.locator('[data-action="lesson"][data-id="mentoring-research"]').click();await page.getByRole('heading',{name:'What the research tells us',exact:true}).waitFor();
+await page.getByRole('button',{name:'Extended Learning',exact:true}).click();await page.locator('[data-action="course"][data-id="coach-mentoring"]').click();await page.locator('[data-action="category"][data-id="coach-mentoring"]').click();await page.locator('[data-action="lesson"][data-id="mentoring-research"]').click();await page.getByRole('heading',{name:'What the research tells us',exact:true}).waitFor();
 check(bodies().filter(p=>p.includes('mentoring-research')).length===1,'Reopening an already opened lesson reuses its same-page cache');
 await page.getByRole('button',{name:'Dashboard',exact:true}).click();await page.locator('[data-action="lesson"][data-id="why-we-coach"]').first().click();await page.getByRole('heading',{name:'Why we coach',exact:true}).waitFor();await page.locator('.hub-figure img').first().waitFor();
 const lesson=JSON.parse(fs.readFileSync(path.join(root,'content/lessons/why-we-coach.json'),'utf8'));
@@ -38,6 +38,23 @@ await page.setViewportSize({width:320,height:780});check(await page.evaluate(()=
 await page.emulateMedia({reducedMotion:'reduce'});check(await page.locator('.hub-button').first().evaluate(e=>getComputedStyle(e).transitionDuration.split(',').every(x=>parseFloat(x)===0)),'Reduced-motion preference disables brand transitions');
 await page.screenshot({path:path.join(out,'claude-brand-mobile.png'),fullPage:false});
 await page.setViewportSize({width:1280,height:900});page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Dashboard',exact:true}).click();await page.screenshot({path:path.join(out,'claude-brand-dashboard.png'),fullPage:false});
+// A149 B2: an editor-created lesson can omit the packaged field takeaway.
+const editedPage=await browser.newPage({viewport:{width:320,height:780}});
+try {
+ await editedPage.route('**/content/lessons/why-we-coach.json',route=>route.fulfill({json:{...lesson,takeaway:'   '}}));
+ await editedPage.goto(origin);
+ await editedPage.locator('[data-action="lesson"][data-id="why-we-coach"]').first().click();
+ await editedPage.getByRole('heading',{name:lesson.title,exact:true}).waitFor();
+ check(await editedPage.getByText('Take it to the field',{exact:true}).count()===0,'Empty optional takeaway omits its entire field section');
+ await editedPage.getByRole('button',{name:'Academy menu'}).click();
+ await editedPage.getByRole('button',{name:'Observed session',exact:true}).click();
+ const dateField=editedPage.getByLabel('Session date',{exact:true});
+ for(const branded of [true,false]) {
+  if(!branded)await editedPage.locator('link[href="brand.css"]').evaluate(link=>{link.disabled=true;});
+  const field=await dateField.evaluate(el=>({height:el.getBoundingClientRect().height,border:getComputedStyle(el).borderTopColor}));
+  check(field.height>=44&&field.border==='rgb(125, 139, 141)',`${branded?'Branded':'Base'} observation date control has a 44px target and contrasting border`);
+ }
+} finally {await editedPage.close();}
 check(errors.length===0,'Branded lazy-loading journey completes without browser script errors');
 }finally{await browser.close();server.close();fs.writeFileSync(path.join(out,'loading-browser-results.json'),JSON.stringify({checks:results.length,passed:results},null,2));}
 })().catch(error=>{console.error(error);server.close();process.exitCode=1;});

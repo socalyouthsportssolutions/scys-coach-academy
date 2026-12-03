@@ -2,24 +2,24 @@
   "id": "mentoring-games",
   "title": "Supporting coaches during games",
   "minutes": 5,
-  "summary": "Use the matchday card while the coach leads.",
+  "summary": "Use the game day card while the coach leads.",
   "mediaIds": [],
   "sections": [
     {
       "heading": "Your outcome",
-      "html": "<p>Use the matchday card while the coach leads.</p><p>Estimated reading time; check at your own pace. This is developmental support, separate from qualifications and formal assessment.</p>"
+      "html": "<p>Use the game day card while the coach leads.</p><p>Estimated reading time; check at your own pace. This is developmental support, separate from qualifications and formal assessment.</p>"
     },
     {
-      "heading": "Before kick-off",
+      "heading": "Before kickoff",
       "html": "<p>Connect the match focus to practice. Agree what to observe, mentor location, quiet-prompt method and supervision duties. Choose whole-match support or a clearly timed window. Check local team-area eligibility, playing-time/substitution rules and emergency arrangements. A mentor without approved team-area access observes from a permitted location.</p>"
     },
     {
       "heading": "During play",
-      "html": "<p>The coach leads and the mentor observes. Offer a brief quiet prompt only as agreed. Do not issue competing player instructions, argue with spectators or officials, or enter the field without authorisation. Safety overrides waiting for a debrief. Support an agreed duty only if it does not compromise supervision.</p>"
+      "html": "<p>The coach leads and the mentor observes. Offer a brief quiet prompt only as agreed. Do not issue competing player instructions, argue with spectators or officials, or enter the field without authorization. Safety overrides waiting for a debrief. Support an agreed duty only if it does not compromise supervision.</p>"
     },
     {
-      "heading": "Half-time",
-      "html": "<p>Water and recovery first. The coach leads. Share one useful observation and one achievable cue, with player input where appropriate. Recognise a purposeful attempt. Do not turn a short break into a second adult lecture or delay a restart.</p>"
+      "heading": "Halftime",
+      "html": "<p>Water and recovery first. The coach leads. Share one useful observation and one achievable cue, with player input where appropriate. Recognize a purposeful attempt. Do not turn a short break into a second adult lecture or delay a restart.</p>"
     },
     {
       "heading": "After the final whistle",
@@ -27,11 +27,11 @@
     },
     {
       "heading": "Illustrative staff-coach example",
-      "html": "<p>Agree to observe tone, body language and intervention timing under pressure. After conceding, use the agreed quiet prompt. Recognise a brave decision even if possession was lost. Later compare one helpful intervention with a moment where silence would have helped. Keep this developmental conversation separate from formal performance assessment.</p>"
+      "html": "<p>Agree to observe tone, body language and intervention timing under pressure. After conceding, use the agreed quiet prompt. Recognize a brave decision even if possession was lost. Later compare one helpful intervention with a moment where silence would have helped. Keep this developmental conversation separate from formal performance assessment.</p>"
     },
     {
       "heading": "Practitioner guidance",
-      "html": "<p><a href=\"https://learn.englandfootball.com/articles-and-resources/coaching/resources/2024/How-coaches-can-manage-matchday\" target=\"_blank\" rel=\"noopener noreferrer\">England Football: managing matchday</a> and <a href=\"https://learn.englandfootball.com/articles-and-resources/coaching/resources/2022/How-to-create-a-great-matchday-experience\" target=\"_blank\" rel=\"noopener noreferrer\">creating a great matchday experience</a> provide practical guidance on player involvement, observation and adult behaviour. These are practitioner resources, not trials establishing programme effectiveness. Use the four-section blank matchday card in My mentoring → Field cards.</p>"
+      "html": "<p><a href=\"https://learn.englandfootball.com/articles-and-resources/coaching/resources/2024/How-coaches-can-manage-matchday\" target=\"_blank\" rel=\"noopener noreferrer\">England Football: managing matchday</a> and <a href=\"https://learn.englandfootball.com/articles-and-resources/coaching/resources/2022/How-to-create-a-great-matchday-experience\" target=\"_blank\" rel=\"noopener noreferrer\">creating a great matchday experience</a> provide practical guidance on player involvement, observation and adult behavior. These are practitioner resources, not trials establishing program effectiveness. Use the four-section blank game day card in My mentoring → Field cards.</p>"
     }
   ],
   "quiz": [
@@ -48,7 +48,7 @@
     },
     {
       "id": "mentoring-games-2",
-      "prompt": "Half-time is short. What takes priority?",
+      "prompt": "Halftime is short. What takes priority?",
       "options": [
         "Water, recovery and one useful message led by the coach.",
         "A full tactical lecture from both adults.",
@@ -69,6 +69,6 @@
       "explanation": "Mentoring does not transfer team responsibility or override competition rules."
     }
   ],
-  "takeaway": "Agree a matchday observation window and one calm prompt before kick-off.",
+  "takeaway": "Agree a game day observation window and one calm prompt before kickoff.",
   "sourceRefs": []
 }
